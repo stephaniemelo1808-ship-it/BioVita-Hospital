@@ -1,4 +1,3 @@
-```markdown
 # 🏥 BioVita-Hospital — Sistema Web de Gestão Hospitalar
 
 ![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
@@ -16,41 +15,56 @@
 
 ## 📋 Sobre o Projeto
 
-Desenvolvimento de plataforma web integrada para clínicas e hospitais, contemplando **agendamento dinâmico de consultas**, **Prontuário Eletrônico do Paciente (PEP)**, **prescrições digitais** e **dashboard administrativo**. A solução foi concebida para resolver gargalos comuns em sistemas de saúde legados — como lentidão e interfaces confusas — priorizando agilidade, usabilidade e conformidade com os princípios de proteção de dados sensíveis (**LGPD**).
+O **BioVita-Hospital** é uma plataforma web integrada desenvolvida para otimizar a rotina operacional e clínica de clínicas e hospitais. O sistema centraliza todas as etapas do atendimento — desde o agendamento de consultas na recepção, passando pelo registro clínico no Prontuário Eletrônico do Paciente (PEP), até a emissão de prescrições digitais e o acompanhamento gerencial.
 
-O desenvolvimento seguiu metodologia ágil (**Scrum**) e contemplou levantamento de requisitos, prototipação no **Figma**, **modelagem e estruturação de banco de dados relacional (MySQL)** e **desenvolvimento back-end em PHP com controle de perfis de acesso**.
-
----
-
-## ✨ Principais Funcionalidades
-
-### 🔐 Controle de Acesso por Perfis
-- Autenticação segura com segregação de permissões entre **Administrador**, **Médico** e **Recepção**, garantindo que cada perfil acesse apenas os módulos pertinentes à sua função.
-
-### 📅 Agendamento Dinâmico de Consultas
-- Marcação e acompanhamento de status de consultas (*Agendada, Confirmada, Em Andamento, Concluída, Cancelada*).
-- Rotinas lógicas em PHP para bloqueio de conflitos de horários em tempo real e visualização em **calendário mensal/diário**.
-
-### 🩺 Prontuário Eletrônico do Paciente (PEP) & Prescrições
-- Cadastro completo de pacientes (CPF, CNS, tipo sanguíneo, endereço, contato) e profissionais médicos (CRM, UF, UBS).
-- Registro de anotações clínicas, diagnósticos, agendamento de retorno e emissão de **prescrições médicas digitais** vinculadas ao histórico da consulta.
-
-### 📊 Painel Administrativo (MedSystem)
-- Dashboard gerencial com indicadores operacionais (total de pacientes, médicos ativos, consultas e novos agendamentos).
-- Gráfico de fluxo semanal de atendimento, monitoramento de sessões ativas e exportação de relatórios para Excel.
+Projetado para contornar a lentidão e a complexidade de sistemas de saúde legados, o projeto prioriza agilidade, clareza na navegação, integridade de dados e controle rigoroso de acesso em conformidade com os princípios da **LGPD**.
 
 ---
 
-## 🗄️ Modelagem do Banco de Dados (MySQL)
+## ⚙️ Como o Sistema Funciona (Fluxo Operacional)
 
-O banco de dados relacional foi estruturado para assegurar integridade referencial entre pacientes, profissionais e atendimentos:
+A arquitetura do sistema divide-se em três perfis de acesso distintos (`Administrador`, `Médico` e `Recepção`), garantindo que cada usuário visualize e opere apenas os recursos pertinentes à sua função:
 
-| Tabela | Descrição |
+### 1. Autenticação e Controle de Acesso
+* Ao acessar a plataforma, o usuário realiza login com suas credenciais validadas na tabela `login`.
+* O sistema identifica o `tipo_usu` (*Administrador*, *Médico* ou *Recepção*) e direciona o profissional para seu respectivo ambiente de trabalho, protegendo informações clínicas sensíveis contra acessos não autorizados.
+
+### 2. Agendamento Dinâmico de Consultas
+* A **Recepção** realiza o cadastro completo do paciente (nome, CPF, CNS, data de nascimento, endereço, telefone e tipo sanguíneo).
+* Ao marcar uma consulta, rotinas lógicas em **PHP** verificam a disponibilidade na agenda do médico escolhido, bloqueando conflitos de horários em tempo real.
+* Cada atendimento recebe um status dinâmico (`Agendada`, `Confirmada`, `Em Andamento`, `Concluída` ou `Cancelada`), atualizando automaticamente a grade diária e o calendário mensal do consultório.
+
+### 3. Atendimento Clínico, Prontuário Eletrônico (PEP) e Prescrições
+* Na **Área do Médico**, o profissional visualiza sua fila de atendimentos do dia, filtra consultas por status ou período e seleciona o paciente em atendimento.
+* Durante a consulta, o médico registra sintomas, diagnóstico, conduta médica e agenda datas de retorno diretamente no **Prontuário Eletrônico**.
+* Ao final do atendimento, o médico pode emitir **prescrições digitais** vinculadas à consulta, especificando medicamentos, dosagens e instruções de uso, mantendo todo o histórico médico centralizado e rastreável.
+
+### 4. Gestão Administrativa e Indicadores (MedSystem)
+* No **Painel de Controle do Administrador**, o gestor acompanha métricas consolidadas da operação em tempo real: total de pacientes cadastrados, médicos ativos, consultas realizadas e novos agendamentos.
+* O painel também oferece visualização do **fluxo semanal de atendimento**, monitoramento de sessões ativas da equipe e exportação de relatórios operacionais para planilhas.
+
+---
+
+## 🗄️ Estrutura do Banco de Dados (MySQL)
+
+A persistência das informações é sustentada por um banco de dados relacional composto por cinco tabelas principais:
+
+| Tabela | Responsabilidade no Fluxo |
 | :--- | :--- |
-| `login` | Controle de credenciais e perfis de acesso (`Administrador`, `Médico`, `Recepção`). |
-| `registro_usuario` | Dados cadastrais dos pacientes (`id`, `nome`, `cpf`, `csn`, `telefone`, `endereco`, `dt_nasc`, `tipo_sanguineo`). |
-| `registro_medico` | Dados profissionais dos médicos vinculados ao login (`id_med`, `id_log`, `cpf`, `crm`, `uf`, `ubs`). |
-| `consultas` | Gerenciamento da agenda clínica (`id_consulta`, `id_paciente`, `id_log_medico`, `data_hora_consul`, `status_consulta`, `observacoes`, `data_retorno`). |
-| `prescricoes` | Histórico de medicamentos, dosagens e instruções emitidas por consulta (`id`, `id_consulta`, `medicamento`, `dosagem`, `instrucoes`). |
+| `login` | Gerencia credenciais de acesso e perfis de permissão (`Administrador`, `Médico`, `Recepção`). |
+| `registro_usuario` | Armazena os dados cadastrais e clínicos básicos dos pacientes (`id`, `nome`, `cpf`, `csn`, `telefone`, `endereco`, `dt_nasc`, `tipo_sanguineo`). |
+| `registro_medico` | Vincula os profissionais de saúde ao sistema com seus registros profissionais (`id_med`, `id_log`, `cpf`, `crm`, `uf`, `ubs`). |
+| `consultas` | Controla todo o ciclo de vida dos agendamentos entre paciente e médico (`id_consulta`, `id_paciente`, `id_log_medico`, `data_hora_consul`, `status_consulta`, `observacoes`, `data_retorno`). |
+| `prescricoes` | Registra os medicamentos, dosagens e instruções prescritos em cada consulta (`id`, `id_consulta`, `medicamento`, `dosagem`, `instrucoes`, `data_prescricao`). |
 
 ---
+
+## 👥 Equipe e Responsabilidades (UNINOVE — ADS 2026)
+
+| Integrante | RA | Atuação no Projeto |
+| :--- | :--- | :--- |
+| **João Vitor do Nascimento Saravalli** | 925115398 | Administrador do Banco de Dados, Desenvolvedor Back-End e Analista de Requisitos |
+| **Stephanie Lorrane da Silva Melo** | 925114433 | Desenvolvedora Front-End |
+| **Sabrina Leite de Souza** | 924113945 | Desenvolvedora Front-End |
+| **Débora Sampaio Mesquita de Carvalho** | 925114027 | Dados e Documentação |
+```[cite: 18]
